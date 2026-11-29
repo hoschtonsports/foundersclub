@@ -244,7 +244,7 @@ window.LOGOS = {
     <p class="hint" style="text-align:center">Choose one. You can switch anytime with the buttons at the top of the page.</p>
     <div class="choose">
       <button type="button" data-side="community"><div class="k">INDIVIDUALS &amp; FAMILIES</div><b>Founder's Club Membership</b>
-        For parents, grandparents, alumni, neighbors and students. All Huskies welcome, K–12. Sports passes, decals, member gifts and recognition.<br><span class="rng" id="rngCom"></span></button>
+        For parents, grandparents, neighbors, friends and students. All Huskies welcome, K–12. Sports passes, decals, member gifts and recognition.<br><span class="rng" id="rngCom"></span></button>
       <button type="button" data-side="business"><div class="k">BUSINESSES</div><b>Founding Partnership</b>
         For local businesses. Logo recognition, signage, jumbotron, passes and Husky gear, with 1–4 year commitments.<br><span class="rng" id="rngBiz"></span></button>
     </div>
@@ -584,6 +584,7 @@ function setSide(side, scroll) {
     renderTiers();
   }
   renderCommunityBits();
+  renderAgree();
   renumber();
   if (scroll) window.scrollTo({ top: $('f').offsetTop - 10, behavior: 'smooth' });
 }
@@ -768,11 +769,17 @@ function renderLogoHint() {
 
 function renderAgree() {
   if (st.edit) { $('agreeRow').hidden = true; $('sigRow').hidden = true; $('dateRow').hidden = true; return; }
-  const t = st.boot.tiers[st.tier];
   const nr = st.boot.nonRefund ? ' ' + esc(st.boot.nonRefund) : '';
+  const discretion = ' I understand my membership supports Hoschton High School Athletics and will be used at the discretion of the Athletic Director and Principal to support students and staff.';
+  if (!st.tier) {
+    $('agreeText').innerHTML = st.side === 'community'
+      ? 'I am joining the Hoschton Athletics Founder' + String.fromCharCode(39) + 's Club as an individual or family member.' + discretion + nr
+      : 'I agree to this commitment on behalf of my business.';
+    return;
+  }
+  const t = st.boot.tiers[st.tier];
   if (grp(t) === 'community') {
-    $('agreeText').innerHTML = `I am joining the Hoschton Athletics Founder's Club at the <b>${esc(t.name)}</b> level for <b>${money(t.amount)}</b>.${t.passes ? ' I understand passes are tied to the named individual and follow the pass terms above.' : ''}${nr}`
-      + (st.boot.fundsStatement ? ' I understand how contributions will be used, as described above.' : '');
+    $('agreeText').innerHTML = `I am joining the Hoschton Athletics Founder's Club at the <b>${esc(t.name)}</b> level for <b>${money(t.amount)}</b>.${t.passes ? ' I understand passes are tied to the named individual and follow the pass terms above.' : ''}` + discretion + nr;
     return;
   }
   const s = st.years > 1
